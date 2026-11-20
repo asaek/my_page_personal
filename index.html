@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asael Ponce Silva · Consultoría en computación</title>
+<meta name="description" content="Consultoría en computación: bots de WhatsApp, páginas web y aplicaciones Android e iOS para negocios y personas con una idea.">
+<!-- Verificación de dominio de Meta: pega aquí la etiqueta que te da el Administrador comercial -->
+<!-- <meta name="facebook-domain-verification" content="TU_CODIGO" /> -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+  // Aplica el tema antes de pintar para evitar parpadeo
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') {
+      t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<style>
+  /* Paleta: #E7ECEF · #274C77 · #6096BA · #A3CEF1 · #8B8C89 */
+  :root,
+  :root[data-theme="light"] {
+    --bg: #E7ECEF;
+    --surface: #ffffff;
+    --card: #ffffff;
+    --ink: #16283f;
+    --title: #274C77;
+    --muted: #3e4f62;
+    --subtle: #6b6c69;
+    --accent: #6096BA;
+    --accentInk: #274C77;
+    --line: rgba(39, 76, 119, .16);
+    --bar: #274C77;
+    --barInk: #E7ECEF;
+    --btn: #274C77;
+    --btnInk: #E7ECEF;
+    --btnHover: #6096BA;
+    --service: #274C77;
+    --serviceInk: #ffffff;
+    --serviceMuted: #E7ECEF;
+    --placeholder: #E7ECEF;
+    --placeholderLine: #8B8C89;
+    --shadow: 0 12px 32px rgba(39, 76, 119, .10);
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    --bg: #13233a;
+    --surface: #1b3150;
+    --card: #274C77;
+    --ink: #E7ECEF;
+    --title: #A3CEF1;
+    --muted: #c5d0d8;
+    --subtle: #8B8C89;
+    --accent: #A3CEF1;
+    --accentInk: #A3CEF1;
+    --line: rgba(163, 206, 241, .2);
+    --bar: #0d1828;
+    --barInk: #A3CEF1;
+    --btn: #A3CEF1;
+    --btnInk: #13233a;
+    --btnHover: #E7ECEF;
+    --service: #274C77;
+    --serviceInk: #ffffff;
+    --serviceMuted: #E7ECEF;
+    --placeholder: #1b3150;
+    --placeholderLine: #6096BA;
+    --shadow: none;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    transition: background .3s, color .3s;
+  }
+  a { color: inherit; text-decoration: none; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  /* Contenedor: se expande en monitores anchos; el margen lateral crece con la ventana */
+  .wrap { max-width: 1840px; margin: 0 auto; padding: 0 clamp(64px, 6vw, 128px); }
+
+  /* Barra superior */
+  .bar {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--bar); color: var(--barInk);
+    font-size: 14px; font-weight: 600;
+    transition: background .3s, color .3s;
+  }
+  .bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-top: 12px; padding-bottom: 12px; }
+  .bar-links { display: flex; gap: 28px; align-items: center; white-space: nowrap; }
+  .bar-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .bar-brand { display: none; font-weight: 800; font-size: 16px; }
+  .bar-actions { display: flex; gap: 12px; align-items: center; }
+  .toggle {
+    font: inherit; font-weight: 700; font-size: 13px; cursor: pointer;
+    background: transparent; color: var(--barInk);
+    border: 1px solid currentColor; border-radius: 6px; padding: 7px 12px;
+    display: flex; align-items: center; gap: 8px; white-space: nowrap;
+  }
+  /* Ícono del botón: luna en modo claro (pasar a oscuro), sol en modo oscuro (pasar a claro) */
+  .toggle .icon { width: 16px; height: 16px; display: block; }
+  .toggle .icon-sun { display: none; }
+  :root[data-theme="dark"] .toggle .icon-sun { display: block; }
+  :root[data-theme="dark"] .toggle .icon-moon { display: none; }
+  .wa {
+    background: #A3CEF1; color: #13233a;
+    padding: 8px 16px; border-radius: 6px; font-weight: 800; white-space: nowrap;
+    transition: background .2s;
+  }
+  .wa:hover { background: #E7ECEF; }
+
+  /* Portada */
+  /* Una sola columna centrada: etiqueta, titular, texto y botones */
+  .hero {
+    padding-top: 128px; padding-bottom: 112px;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 14px; font-weight: 700; color: var(--accentInk);
+    background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+    padding: 8px 16px;
+  }
+  .eyebrow::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .hero h1 {
+    margin: 32px 0 0; max-width: 1100px;
+    font-size: clamp(40px, 6.4vw, 88px); line-height: 1.04; font-weight: 800; letter-spacing: -.04em;
+    color: var(--title); text-wrap: balance;
+  }
+  /* Subrayado de marcador detrás de la frase clave */
+  .hero h1 .mark {
+    background: linear-gradient(transparent 74%, color-mix(in srgb, var(--accent) 35%, transparent) 74%, color-mix(in srgb, var(--accent) 35%, transparent) 90%, transparent 90%);
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
+  .hero p { margin: 28px 0 0; max-width: 640px; font-size: 20px; line-height: 1.55; color: var(--muted); text-wrap: pretty; }
+  .hero-actions { margin-top: 40px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .cta-ghost {
+    display: inline-block; padding: 13px 23px; border-radius: 8px; font-weight: 800; font-size: 16px;
+    color: var(--title); border: 1px solid var(--line);
+    transition: border-color .2s, background .2s;
+  }
+  .cta-ghost:hover { border-color: var(--title); }
+  .cta {
+    display: inline-block; background: var(--btn); color: var(--btnInk);
+    padding: 14px 24px; border-radius: 8px; font-weight: 800; font-size: 16px;
+    transition: background .2s;
+  }
+  .cta:hover { background: var(--btnHover); }
+
+  /* Servicios */
+  .services { padding-bottom: 112px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .service {
+    background: var(--service); color: var(--serviceInk);
+    border: 1px solid var(--line); border-radius: 16px; padding: 32px;
+    display: flex; flex-direction: column; gap: 14px; min-height: 200px;
+    box-shadow: var(--shadow);
+  }
+  .service::before { content: ""; width: 28px; height: 4px; background: #A3CEF1; border-radius: 2px; }
+  .service h3 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+  .service p { margin: 0; font-size: 17px; line-height: 1.55; color: var(--serviceMuted); text-wrap: pretty; }
+
+  /* Mi trabajo */
+  .work { background: var(--surface); padding: 96px 0 112px; transition: background .3s; }
+  .work-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 40px; }
+  .work h2 { margin: 0; font-size: clamp(36px, 5vw, 52px); font-weight: 800; letter-spacing: -.035em; color: var(--title); }
+  .work-nav { display: flex; gap: 10px; }
+  .work-nav button {
+    width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
+    font: inherit; font-size: 20px; font-weight: 800; line-height: 1;
+    background: transparent; color: var(--title); border: 1px solid var(--line);
+    transition: background .2s, color .2s, opacity .2s;
+  }
+  .work-nav button:hover:not(:disabled) { background: var(--btn); color: var(--btnInk); border-color: var(--btn); }
+  .work-nav button:disabled { opacity: .35; cursor: default; }
+  /* Carrusel: tarjetas horizontales con captura vertical a la izquierda */
+  .work-track {
+    display: flex; gap: 24px;
+    overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+    padding-bottom: 16px; scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+  }
+  .project {
+    flex: 0 0 min(680px, 88%); scroll-snap-align: start;
+    display: grid; grid-template-columns: 290px minmax(0, 1fr);
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .shot {
+    background: var(--placeholder);
+    border-right: 1px dashed var(--placeholderLine);
+    display: flex; align-items: center; justify-content: center;
+    padding: 28px;
+  }
+  /* Celular: la captura ocupa toda la pantalla dentro de un bisel oscuro, proporción fija ~9:21 */
+  .shot img, .shot .empty {
+    width: 100%; height: auto; aspect-ratio: 9 / 21; display: block;
+    border-radius: 30px;
+  }
+  .shot img {
+    object-fit: cover; object-position: top;
+    border: 7px solid #0b1220; background: #0b1220;
+    box-shadow: 0 0 0 1px rgba(163, 206, 241, .25), 0 18px 40px rgba(0, 0, 0, .35);
+  }
+  .shot .empty {
+    display: flex; align-items: center; justify-content: center;
+    border: 1px dashed var(--placeholderLine);
+    color: var(--subtle); font-size: 14px; font-weight: 600;
+  }
+  .project-body { padding: 24px; display: flex; flex-direction: column; gap: 10px; justify-content: center; }
+  .tag { font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accentInk); }
+  .project h3 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.01em; color: var(--ink); }
+  .project p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--muted); }
+
+  /* Quién soy: foto a la izquierda, texto a la derecha */
+  .about {
+    padding-top: 112px; padding-bottom: 112px;
+    display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: clamp(48px, 7vw, 112px); align-items: center;
+  }
+  .portrait {
+    width: 100%; aspect-ratio: 4 / 5; height: auto; display: block;
+    object-fit: cover; border-radius: 20px;
+    box-shadow: 14px 14px 0 var(--accent);
+  }
+  .about-body { max-width: 680px; }
+  .about h2 { margin: 20px 0 0; font-size: clamp(36px, 5vw, 52px); font-weight: 800; letter-spacing: -.035em; line-height: 1.05; color: var(--title); }
+  .about p { margin: 20px 0 0; font-size: 18px; line-height: 1.6; color: var(--muted); text-wrap: pretty; }
+  .chips { margin: 28px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 10px; }
+  .chips li {
+    font-size: 14px; font-weight: 700; color: var(--accentInk);
+    background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px;
+  }
+  .about .cta { margin-top: 32px; }
+
+  /* Pie */
+  footer { background: var(--bar); color: var(--barInk); font-size: 14px; transition: background .3s, color .3s; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 32px; padding-top: 28px; padding-bottom: 28px; }
+  .foot-links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+  .foot-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+  /* Responsivo */
+  @media (max-width: 1000px) {
+    .bar-links a.hide-md { display: none; }
+  }
+  @media (max-width: 860px) {
+    .wrap { padding-left: 24px; padding-right: 24px; }
+    .hero { padding-top: 72px; padding-bottom: 72px; }
+    .services { grid-template-columns: 1fr; padding-bottom: 72px; }
+    .service { min-height: 0; }
+    .work { padding: 64px 0 80px; }
+    .about { grid-template-columns: 1fr; gap: 40px; padding-top: 72px; padding-bottom: 80px; }
+    .portrait { max-width: 280px; }
+    .work-head { margin-bottom: 28px; }
+  }
+  @media (max-width: 640px) {
+    .wrap { padding-left: 16px; padding-right: 16px; }
+    .bar-links { display: none; }
+    .bar-brand { display: block; }
+    .toggle .label { display: none; }
+    .hero p { font-size: 18px; }
+    .eyebrow-name { display: none; } /* el nombre ya aparece en la barra superior */
+    .work-head { align-items: center; }
+    .work-nav { gap: 8px; }
+    .work-nav button { width: 40px; height: 40px; font-size: 18px; }
+    .project { grid-template-columns: 160px minmax(0, 1fr); }
+    .shot { padding: 16px; }
+    .shot img, .shot .empty { border-radius: 20px; }
+    .shot img { border-width: 5px; }
+    .project-body { padding: 18px; }
+    .project h3 { font-size: 19px; }
+    footer .wrap { flex-direction: column; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <div class="bar-links">
+      <a href="mailto:Asaek60@gmail.com">Asaek60@gmail.com</a>
+      <a href="tel:+527531363338" class="hide-md">753 136 3338</a>
+      <a href="https://www.linkedin.com/in/asael-ponce-silva-0ba228215/" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+    <div class="bar-brand">Asael Ponce Silva</div>
+    <div class="bar-actions">
+      <button class="toggle" id="themeToggle" type="button" aria-label="Cambiar entre modo claro y oscuro">
+        <svg class="icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <span class="label">Modo oscuro</span>
+      </button>
+      <a class="wa" href="https://wa.me/527531363338" target="_blank" rel="noopener">WhatsApp</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="wrap hero">
+    <div class="eyebrow"><span><span class="eyebrow-name">Asael Ponce Silva · </span>Consultoría en computación</span></div>
+    <h1>Apps, páginas web y bots de WhatsApp que <span class="mark">trabajan por tu negocio</span></h1>
+    <p>¿Pierdes clientes por no contestar a tiempo o por no aparecer en internet? Te ayudo a automatizar tu atención y a tener presencia digital, sin complicaciones técnicas.</p>
+    <div class="hero-actions">
+      <a class="cta" href="https://wa.me/527531363338" target="_blank" rel="noopener">Platiquemos tu proyecto →</a>
+      <a class="cta-ghost" href="#trabajo">Ver proyectos</a>
+    </div>
+  </section>
+
+  <section class="wrap services" aria-label="Servicios">
+    <article class="service">
+      <h3>Bots de WhatsApp</h3>
+      <p>Atienden, agendan y responden por ti, a cualquier hora.</p>
+    </article>
+    <article class="service">
+      <h3>Páginas web</h3>
+      <p>Tu presencia en internet, clara, rápida y fácil de encontrar.</p>
+    </article>
+    <article class="service">
+      <h3>Apps Android e iOS</h3>
+      <p>Aplicaciones a tu medida, listas para publicarse en las tiendas.</p>
+    </article>
+  </section>
+
+  <section class="work" id="trabajo" aria-labelledby="work-title">
+    <div class="wrap">
+      <div class="work-head">
+        <h2 id="work-title">Mi trabajo</h2>
+        <div class="work-nav">
+          <button type="button" id="workPrev" aria-label="Proyecto anterior">←</button>
+          <button type="button" id="workNext" aria-label="Proyecto siguiente">→</button>
+        </div>
+      </div>
+      <!-- Para agregar una app: copia un <article class="project"> y cambia la imagen (captura vertical) y los textos -->
+      <div class="work-track" id="workTrack" tabindex="0" aria-label="Carrusel de proyectos">
+        <article class="project">
+          <div class="shot"><img src="img/llevame-rutas-pantalla.png" alt="Pantalla de Llevame Rutas en Morelia: ruta en el mapa con la combi Azul B (Xangari) y transbordo a la Roja 2 (Oken)" loading="lazy" width="406" height="889"></div>
+          <div class="project-body">
+            <div class="tag">Android · iOS</div>
+            <h3>Llevame Rutas</h3>
+            <p>Es una app para guiarte por el transporte público de las ciudades más importantes de México.</p>
+          </div>
+        </article>
+        <article class="project">
+          <div class="shot"><img src="img/la-marina.png" alt="Pantalla de La Marina Mesa de Regalos: formulario para capturar el nombre y la fecha de una boda, paso 2 de 8" loading="lazy" width="423" height="845"></div>
+          <div class="project-body">
+            <div class="tag">Android · iOS</div>
+            <h3>La Marina Mesa de Regalos</h3>
+            <p>Una app guía para que amigos y familiares sepan exactamente qué obsequiar, desarrollada para la empresa La Marina.</p>
+          </div>
+        </article>
+        <article class="project">
+          <div class="shot"><img src="img/fashion-advisor.png" alt="Pantalla de inicio de Fashion Advisor: mensaje de bienvenida y botones para iniciar sesión con Facebook o Google" loading="lazy" width="481" height="1012"></div>
+          <div class="project-body">
+            <div class="tag">Android · iOS</div>
+            <h3>Fashion Advisor</h3>
+            <p>Un catálogo para encontrar en tu ciudad centros de spa y cuidado personal.</p>
+          </div>
+        </article>
+        <article class="project">
+          <div class="shot"><img src="img/brain-better.png" alt="Menú de Brain Better con estilo pixel art: retos de Matemáticas, Memoria y Pirámide" loading="lazy" width="405" height="906"></div>
+          <div class="project-body">
+            <div class="tag">Android · iOS</div>
+            <h3>Brain Better</h3>
+            <p>Videojuego para el entrenamiento mental y cognitivo.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+  <section class="wrap about" id="quien-soy" aria-labelledby="about-title">
+    <img class="portrait" src="img/asael.webp" alt="Fotografía de Asael Ponce Silva" loading="lazy" width="800" height="1000">
+    <div class="about-body">
+      <div class="eyebrow"><span>Quién soy</span></div>
+      <h2 id="about-title">Hola, soy Asael Ponce Silva</h2>
+      <p>Soy desarrollador especializado en aplicaciones móviles, páginas web e implementaciones de inteligencia artificial.</p>
+      <p>Lo que más disfruto es entender el problema de cada cliente y convertirlo en una solución que funcione en el día a día de su negocio. Trabajo contigo de forma directa, de la idea al lanzamiento, y te explico todo en lenguaje claro.</p>
+      <ul class="chips" aria-label="Especialidades">
+        <li>Apps Android e iOS</li>
+        <li>Páginas web</li>
+        <li>Inteligencia artificial</li>
+        <li>Bots de WhatsApp</li>
+      </ul>
+      <a class="cta" href="https://wa.me/527531363338" target="_blank" rel="noopener">Platiquemos tu proyecto →</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>© 2026 Asael Ponce Silva · Consultoría en computación</div>
+    <div class="foot-links">
+      <a href="mailto:Asaek60@gmail.com">Asaek60@gmail.com</a>
+      <a href="tel:+527531363338">753 136 3338</a>
+      <a href="https://www.linkedin.com/in/asael-ponce-silva-0ba228215/" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById('themeToggle');
+    var label = btn.querySelector('.label');
+    function sync() {
+      var dark = root.getAttribute('data-theme') === 'dark';
+      label.textContent = dark ? 'Modo claro' : 'Modo oscuro';
+      btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    }
+    btn.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+      sync();
+    });
+    sync();
+  })();
+
+  // Carrusel de "Mi trabajo"
+  (function () {
+    var track = document.getElementById('workTrack');
+    var prev = document.getElementById('workPrev');
+    var next = document.getElementById('workNext');
+    if (!track) return;
+    function step() {
+      var card = track.querySelector('.project');
+      return card ? card.getBoundingClientRect().width + 24 : track.clientWidth;
+    }
+    function update() {
+      var max = track.scrollWidth - track.clientWidth - 2;
+      prev.disabled = track.scrollLeft <= 2;
+      next.disabled = track.scrollLeft >= max;
+    }
+    prev.addEventListener('click', function () { track.scrollBy({ left: -step(), behavior: 'smooth' }); });
+    next.addEventListener('click', function () { track.scrollBy({ left: step(), behavior: 'smooth' }); });
+    track.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  })();
+</script>
+</body>
+</html>
