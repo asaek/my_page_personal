@@ -11,14 +11,50 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>
-  // Aplica el tema antes de pintar para evitar parpadeo
-  (function () {
-    var t = null;
-    try { t = localStorage.getItem('theme'); } catch (e) {}
-    if (t !== 'light' && t !== 'dark') {
-      t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  (() => {
+    const preferences = {
+      read() {
+        try { return localStorage.getItem('theme'); }
+        catch { return null; }
+      },
+      save(theme) {
+        try { localStorage.setItem('theme', theme); }
+        catch { /* El tema sigue activo durante esta visita. */ }
+      }
+    };
+
+    function initialTheme(saved) {
+      if (saved === 'light' || saved === 'dark') return saved;
+      return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     }
-    document.documentElement.setAttribute('data-theme', t);
+
+    function bindThemeButton(button, currentTheme, onChange) {
+      const label = button.querySelector('.label');
+
+      function render(theme) {
+        const dark = theme === 'dark';
+        label.textContent = dark ? 'Modo claro' : 'Modo oscuro';
+        button.setAttribute('aria-pressed', String(dark));
+      }
+
+      button.addEventListener('click', () => {
+        const next = currentTheme() === 'dark' ? 'light' : 'dark';
+        onChange(next);
+        render(next);
+      });
+      render(currentTheme());
+    }
+
+    // Aplica el tema antes del primer pintado, cuando el botón aún no existe.
+    const settings = document.documentElement.dataset;
+    settings.theme = initialTheme(preferences.read());
+    document.addEventListener('DOMContentLoaded', () => {
+      const button = document.getElementById('themeToggle');
+      bindThemeButton(button, () => settings.theme, theme => {
+        settings.theme = theme;
+        preferences.save(theme);
+      });
+    });
   })();
 </script>
 <style>
@@ -28,27 +64,29 @@
      --accent = relleno/marcado; --accentInk = texto en color turquesa (más profundo en claro para que se lea). */
   :root,
   :root[data-theme="light"] {
-    --bg: #FAFAFA;
+    --bg: #DDF3F4;
     --surface: #FFFFFF;
-    --card: #FFFFFF;
+    --workBg: #EFF3F8;
+    --card: var(--surface);
     --ink: #18181B;
     --title: #0F0F11;
-    --muted: #52525B;
+    --muted: #40535D;
     --subtle: #71717A;
     --accent: #8EE3E8;
-    --accentInk: #0E7C86;
+    --accentInk: #086773;
     --mark: rgba(142, 227, 232, .75);
-    --line: rgba(15, 15, 17, .10);
-    --bar: #FFFFFF;
+    --line: rgba(20, 79, 92, .18);
+    --bar: #C4E6E9;
     --barInk: #18181B;
     --barLine: rgba(15, 15, 17, .08);
-    --btn: #8EE3E8;
+    --btn: #70DAE1;
     --btnInk: #062E33;
-    --btnHover: #6FD6DD;
-    --service: #F4F4F5;
+    --btnHover: #50CBD4;
+    --service: var(--surface);
+    --serviceBorder: var(--line);
     --serviceInk: #0F0F11;
-    --serviceMuted: #52525B;
-    --placeholder: #F4F4F5;
+    --serviceMuted: var(--muted);
+    --placeholder: #DCDCE1;
     --placeholderLine: #D4D4D8;
     --shadow: 0 12px 32px rgba(15, 15, 17, .06);
     color-scheme: light;
@@ -56,6 +94,7 @@
   :root[data-theme="dark"] {
     --bg: #0A0A0B;
     --surface: #111113;
+    --workBg: var(--surface);
     --card: #17171A;
     --ink: #EDEDEF;
     --title: #FAFAFA;
@@ -72,6 +111,7 @@
     --btnInk: #031417;
     --btnHover: #5ADCE6;
     --service: #17171A;
+    --serviceBorder: var(--line);
     --serviceInk: #FAFAFA;
     --serviceMuted: #A1A1AA;
     --placeholder: #2A2A30;
@@ -129,9 +169,31 @@
   /* Portada */
   /* Una sola columna centrada: etiqueta, titular, texto y botones */
   .hero {
+    position: relative;
+    isolation: isolate;
+    max-width: none;
     padding-top: 128px; padding-bottom: 112px;
     display: flex; flex-direction: column; align-items: center; text-align: center;
   }
+  .hero .holiday-lights {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+    pointer-events: none;
+    opacity: .38;
+    mask-image: linear-gradient(to bottom, #000 75%, transparent);
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 57%, var(--bg) 10%, transparent 72%);
+  }
+  :root[data-theme="dark"] .holiday-lights { opacity: .65; }
   .eyebrow {
     display: inline-flex; align-items: center; gap: 10px;
     font-size: 14px; font-weight: 700; color: var(--accentInk);
@@ -168,7 +230,7 @@
   .services { padding-bottom: 112px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
   .service {
     background: var(--service); color: var(--serviceInk);
-    border: 1px solid var(--line); border-radius: 16px; padding: 32px;
+    border: 1px solid var(--serviceBorder); border-radius: 16px; padding: 32px;
     display: flex; flex-direction: column; gap: 14px; min-height: 200px;
     box-shadow: var(--shadow);
   }
@@ -177,7 +239,7 @@
   .service p { margin: 0; font-size: 17px; line-height: 1.55; color: var(--serviceMuted); text-wrap: pretty; }
 
   /* Mi trabajo */
-  .work { background: var(--surface); padding: 96px 0 112px; transition: background .3s; }
+  .work { background: var(--workBg); padding: 96px 0 112px; transition: background .3s; }
   .work-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 40px; }
   .work h2 { margin: 0; font-size: clamp(36px, 5vw, 52px); font-weight: 800; letter-spacing: -.035em; color: var(--title); }
   .work-nav { display: flex; gap: 10px; }
@@ -289,6 +351,7 @@
     * { transition: none !important; scroll-behavior: auto !important; }
   }
 </style>
+<script defer src="holiday-lights.js"></script>
 </head>
 <body>
 
@@ -413,45 +476,31 @@
 </footer>
 
 <script>
-  (function () {
-    var root = document.documentElement;
-    var btn = document.getElementById('themeToggle');
-    var label = btn.querySelector('.label');
-    function sync() {
-      var dark = root.getAttribute('data-theme') === 'dark';
-      label.textContent = dark ? 'Modo claro' : 'Modo oscuro';
-      btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
-    }
-    btn.addEventListener('click', function () {
-      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      root.setAttribute('data-theme', next);
-      try { localStorage.setItem('theme', next); } catch (e) {}
-      sync();
-    });
-    sync();
-  })();
-
-  // Carrusel de "Mi trabajo"
-  (function () {
-    var track = document.getElementById('workTrack');
-    var prev = document.getElementById('workPrev');
-    var next = document.getElementById('workNext');
-    if (!track) return;
+  function bindCarousel(track, previous, next) {
     function step() {
-      var card = track.querySelector('.project');
-      return card ? card.getBoundingClientRect().width + 24 : track.clientWidth;
+      const [first, second] = track.children;
+      if (!second) return track.clientWidth;
+      return second.getBoundingClientRect().left - first.getBoundingClientRect().left;
     }
-    function update() {
-      var max = track.scrollWidth - track.clientWidth - 2;
-      prev.disabled = track.scrollLeft <= 2;
-      next.disabled = track.scrollLeft >= max;
+
+    function updateButtons() {
+      const tolerance = 2;
+      const max = track.scrollWidth - track.clientWidth;
+      previous.disabled = track.scrollLeft <= tolerance;
+      next.disabled = track.scrollLeft >= max - tolerance;
     }
-    prev.addEventListener('click', function () { track.scrollBy({ left: -step(), behavior: 'smooth' }); });
-    next.addEventListener('click', function () { track.scrollBy({ left: step(), behavior: 'smooth' }); });
-    track.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    update();
-  })();
+
+    previous.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
+    next.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
+    track.addEventListener('scroll', updateButtons, { passive: true });
+    window.addEventListener('resize', updateButtons);
+    updateButtons();
+  }
+
+  const track = document.getElementById('workTrack');
+  if (track) {
+    bindCarousel(track, document.getElementById('workPrev'), document.getElementById('workNext'));
+  }
 </script>
 </body>
 </html>
